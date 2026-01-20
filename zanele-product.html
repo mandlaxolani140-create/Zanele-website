@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WE CARE by Zanele Ngqika</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Roboto', sans-serif; background:#f5f5f5; color:#333; overflow-y: scroll; }
+header { background:#ffd700; padding:20px; text-align:center; box-shadow:0 5px 10px rgba(0,0,0,0.1); position: sticky; top:0; z-index:100; }
+header h1 { font-family:'Playfair Display', serif; font-size:2.5em; color:#333; }
+nav { display:flex; justify-content:center; align-items:center; gap:20px; position: relative; margin-top:10px; }
+nav button { background:#333; color:#fff; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; transition:0.3s; position: relative; }
+nav button:hover { background:#555; }
+nav #cartCount { background:red; color:white; border-radius:50%; padding:2px 8px; font-size:0.8em; display:none; position:absolute; top:-10px; right:-10px; }
+nav #cartMessage { position:absolute; right:-180px; top:50%; transform:translateY(-50%) translateX(20px); background:#ffd700; color:#333; padding:5px 10px; border-radius:8px; opacity:0; font-weight:bold; transition: all 0.5s; white-space: nowrap; }
+
+.container { max-width:1200px; margin:50px auto; padding:0 20px; }
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:30px; }
+.product { background:#fff; border-radius:15px; padding:20px; box-shadow:0 5px 20px rgba(0,0,0,0.1); text-align:center; transition:0.3s; }
+.product:hover { transform:translateY(-5px); }
+.product img { width:100%; height:200px; object-fit:cover; border-radius:12px; margin-bottom:15px; }
+.product h3 { font-family:'Playfair Display', serif; font-size:1.5em; margin-bottom:10px; }
+.product p { font-size:1.1em; margin-bottom:10px; }
+.product button { padding:10px 15px; border:none; border-radius:10px; background:#ffd700; font-weight:bold; cursor:pointer; transition:0.3s; }
+.product button:hover { background:#ffcc00; }
+
+.cart { position:fixed; right:20px; top:80px; width:350px; background:#fff; border-radius:15px; box-shadow:0 5px 20px rgba(0,0,0,0.2); padding:20px; display:none; flex-direction:column; z-index:100; }
+.cart h2 { text-align:center; margin-bottom:20px; }
+.cart-items { display:flex; flex-direction:column; gap:15px; max-height:300px; overflow-y:auto; }
+.cart-item { display:flex; justify-content:space-between; align-items:center; }
+.cart-item span { flex:1; }
+.cart-item button { background:red; color:#fff; border:none; padding:5px 10px; border-radius:8px; cursor:pointer; }
+.cart-total { margin-top:20px; font-weight:bold; text-align:right; }
+.checkout { margin-top:20px; display:flex; flex-direction:column; gap:10px; }
+.checkout input { padding:10px; border-radius:10px; border:1px solid #ccc; width:100%; }
+.checkout button { padding:12px; border:none; border-radius:10px; background:#ffd700; font-weight:bold; cursor:pointer; }
+.checkout button:hover { background:#ffcc00; }
+footer { text-align:center; padding:20px; background:#333; color:#fff; margin-top:50px; }
+
+@media(max-width:768px){ 
+    .cart { width:90%; top:100px; } 
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>WE CARE by Zanele Ngqika</h1>
+    <nav>
+        <button id="cartButton" onclick="toggleCart()">View Cart <span id="cartCount">0</span></button>
+        <span id="cartMessage">👉 Check your cart!</span>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="products" id="productsList">
+        <!-- Product items will be injected here -->
+    </div>
+</div>
+
+<div class="cart" id="cart">
+    <h2>Your Cart</h2>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total" id="cartTotal">Total: R0</div>
+    <div class="checkout">
+        <input type="text" id="customerName" placeholder="Full Name" required>
+        <input type="email" id="customerEmail" placeholder="Email Address" required>
+        <button onclick="placeOrder()">Place Order</button>
+    </div>
+</div>
+
+<footer>
+    © 2025 WE CARE by Zanele Ngqika | All Rights Reserved
+</footer>
+
+<script>
+// Products data
+const products = [
+    {id:1, name:"T-shirt", price:200, img:"tshirt.jpg"},
+    {id:2, name:"Hoodie", price:450, img:"hoodie.jpg"},
+    {id:3, name:"Gloves", price:150, img:"gloves.jpg"},
+    {id:4, name:"Baby Clothes", price:300, img:"baby clothes.jpg"}
+];
+
+// Cart
+let cart = [];
+
+// Render products
+const productsList = document.getElementById('productsList');
+products.forEach(product => {
+    const div = document.createElement('div');
+    div.className = 'product';
+    div.innerHTML = `
+        <img src="${product.img}" alt="${product.name}">
+        <h3>${product.name}</h3>
+        <p>Price: R${product.price}</p>
+        <button onclick="addToCart(${product.id})">Add to Cart</button>
+    `;
+    productsList.appendChild(div);
+});
+
+// Toggle cart visibility
+function toggleCart(){
+    const cartDiv = document.getElementById('cart');
+    cartDiv.style.display = cartDiv.style.display === 'flex' ? 'none' : 'flex';
+}
+
+// Add to cart
+function addToCart(id){
+    const product = products.find(p=>p.id===id);
+    const cartItem = cart.find(c=>c.id===id);
+    if(cartItem){
+        cartItem.qty++;
+    } else {
+        cart.push({...product, qty:1});
+    }
+    renderCart();
+    updateCartCount();
+    showCartMessage();
+}
+
+// Update cart counter
+function updateCartCount(){
+    const count = cart.reduce((sum,item)=>sum+item.qty,0);
+    const cartCount = document.getElementById('cartCount');
+    cartCount.innerText = count;
+    cartCount.style.display = count>0 ? 'inline-block' : 'none';
+}
+
+// Show temporary cart message
+function showCartMessage(){
+    const msg = document.getElementById('cartMessage');
+    msg.style.opacity = 1;
+    msg.style.transform = 'translateY(-50%) translateX(0)';
+    setTimeout(()=>{
+        msg.style.opacity = 0;
+        msg.style.transform = 'translateY(-50%) translateX(20px)';
+    }, 3000);
+}
+
+// Render cart
+function renderCart(){
+    const cartItemsDiv = document.getElementById('cartItems');
+    cartItemsDiv.innerHTML = '';
+    let total = 0;
+    cart.forEach(item=>{
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+            <span>${item.name} x ${item.qty}</span>
+            <span>R${item.price * item.qty}</span>
+            <button onclick="removeFromCart(${item.id})">Remove</button>
+        `;
+        cartItemsDiv.appendChild(div);
+    });
+    document.getElementById('cartTotal').innerText = `Total: R${total}`;
+}
+
+// Remove from cart
+function removeFromCart(id){
+    cart = cart.filter(c=>c.id!==id);
+    renderCart();
+    updateCartCount();
+}
+
+// Place order
+function placeOrder(){
+    const name = document.getElementById('customerName').value;
+    const email = document.getElementById('customerEmail').value;
+    if(!name || !email){
+        alert('Please fill all the details.');
+        return;
+    }
+    if(cart.length===0){
+        alert('Your cart is empty!');
+        return;
+    }
+    
+    const orderedProducts = cart.map(i => i.name).join(' and ');
+    alert(`Thank you ${name}! You will receive an email where you will identify which products you want: ${orderedProducts}.`);
+
+window.location.href = "zanele product website 1.html";
+
+    // Clear cart
+    cart = [];
+    renderCart();
+    document.getElementById('customerName').value='';
+    document.getElementById('customerEmail').value='';
+    updateCartCount();
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

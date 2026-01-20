@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>READ ME | WE CARE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Roboto',sans-serif;
+    height:100vh;
+    background:black;
+    color:yellow;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    overflow:hidden;
+}
+
+/* READ ME BUTTON */
+#readMeBtn{
+    font-size:4.5em;
+    font-weight:700;
+    padding:30px 60px;
+    background:yellow;
+    color:black;
+    border:none;
+    border-radius:16px;
+    cursor:pointer;
+    animation:warningPulse 1.5s infinite alternate;
+    transition:opacity 1.8s ease;
+}
+
+/* MESSAGE */
+#message{
+    max-width:900px;
+    font-size:1.6em;
+    line-height:1.7;
+    display:none;
+    opacity:0;
+    transition:opacity 1.8s ease;
+}
+
+/* ASK ME MORE BUTTON */
+#askMoreBtn{
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    font-size:1.2em;
+    font-weight:700;
+    padding:14px 26px;
+    background:yellow;
+    color:black;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    display:none;
+    opacity:0;
+    animation:warningPulse 1.5s infinite alternate;
+    transition:opacity 1s ease;
+}
+
+/* ANIMATION */
+@keyframes warningPulse{
+    from{
+        transform:scale(1);
+        box-shadow:0 0 10px yellow;
+    }
+    to{
+        transform:scale(1.05);
+        box-shadow:0 0 25px yellow;
+    }
+}
+
+/* MOBILE */
+@media(max-width:600px){
+    #readMeBtn{
+        font-size:2.8em;
+        padding:20px 35px;
+    }
+    #message{
+        font-size:1.2em;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button id="readMeBtn">READ ME</button>
+
+<div id="message">
+    Thank you for your interest in <b>WE CARE by Zanele Ngqika</b>.<br><br>
+
+    Unfortunately, we are currently <b>out of stock</b>.<br><br>
+
+    Please don’t worry — we will notify you through your email as soon as
+    our products become available again.<br><br>
+
+    We truly appreciate your patience and support.<br><br>
+
+    <b>SEE YOU SOON.</b>
+</div>
+
+<button id="askMoreBtn">ASK ME MORE</button>
+
+<script>
+const readBtn = document.getElementById('readMeBtn');
+const message = document.getElementById('message');
+const askBtn = document.getElementById('askMoreBtn');
+
+readBtn.addEventListener('click', () => {
+    readBtn.style.opacity = '0';
+
+    setTimeout(() => {
+        readBtn.style.display = 'none';
+        message.style.display = 'block';
+
+        setTimeout(() => {
+            message.style.opacity = '1';
+
+            // show ASK ME MORE after 2 seconds
+            setTimeout(() => {
+                askBtn.style.display = 'block';
+                setTimeout(() => {
+                    askBtn.style.opacity = '1';
+                }, 50);
+            }, 2000);
+
+        }, 50);
+    }, 1800);
+});
+
+askBtn.addEventListener('click', () => {
+    window.location.href = "Zanele AI.html";
+});
+</script>
+
+</body>
+</html>
+
+

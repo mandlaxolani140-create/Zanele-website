@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zanele AI</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+
+/* === BACKGROUND === */
+body{
+    background:#000;
+    color:#fff;
+}
+
+/* Animated bubbles */
+.bubbles{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:-1;
+}
+.bubbles span{
+    position:absolute;
+    bottom:-150px;
+    background:rgba(255,215,0,0.15);
+    border-radius:50%;
+    animation: floatUp linear infinite;
+}
+@keyframes floatUp{
+    from{transform:translateY(0) scale(1);opacity:0.2}
+    to{transform:translateY(-120vh) scale(1.4);opacity:0}
+}
+
+/* === LAYOUT === */
+.ai-wrapper{
+    display:flex;
+    height:100%;
+}
+
+/* === TIPS PANEL === */
+.tips{
+    width:300px;
+    background:linear-gradient(180deg,#ffd700,#000);
+    padding:20px;
+    overflow-y:auto;
+}
+.tips h2{
+    color:#000;
+    text-align:center;
+    margin-bottom:15px;
+}
+.tips ul{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.tips li{
+    background:#000;
+    color:#ffd700;
+    padding:10px;
+    border-radius:10px;
+    font-size:0.9em;
+    box-shadow:0 0 10px rgba(255,215,0,0.4);
+}
+
+/* === CHAT AREA === */
+.chat-area{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    backdrop-filter:blur(6px);
+}
+
+/* Header */
+.chat-header{
+    padding:20px;
+    font-size:1.4em;
+    font-weight:bold;
+    color:#ffd700;
+    border-bottom:1px solid rgba(255,215,0,0.3);
+}
+
+/* Messages */
+.chat-window{
+    flex:1;
+    padding:20px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+/* Message bubbles */
+.msg{
+    max-width:75%;
+    padding:12px 16px;
+    border-radius:18px;
+    animation: popIn .4s ease;
+}
+@keyframes popIn{
+    from{transform:scale(0.85);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+.user{
+    align-self:flex-end;
+    background:#ffd700;
+    color:#000;
+}
+.ai{
+    align-self:flex-start;
+    background:#111;
+    color:#ffd700;
+    box-shadow:0 0 12px rgba(255,215,0,0.3);
+}
+
+/* Input */
+.chat-input{
+    display:flex;
+    gap:10px;
+    padding:15px;
+    border-top:1px solid rgba(255,215,0,0.3);
+}
+.chat-input input{
+    flex:1;
+    padding:12px 15px;
+    border-radius:20px;
+    border:none;
+    outline:none;
+    font-size:1em;
+}
+.chat-input button{
+    background:#ffd700;
+    color:#000;
+    border:none;
+    padding:12px 20px;
+    border-radius:20px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* Mobile */
+@media(max-width:900px){
+    .tips{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<div class="ai-wrapper">
+
+    <!-- Tips -->
+    <aside class="tips">
+        <h2>💡 Ask Me About</h2>
+        <ul>
+            <li>Who is Zanele Ngqika?</li>
+            <li>Why is there a stock shortage?</li>
+            <li>Zanele’s sewing journey</li>
+            <li>How custom orders work</li>
+            <li>Does Zanele deliver?</li>
+            <li>What is the HOPE Foundation?</li>
+            <li>How HOPE helps startups</li>
+            <li>Business tips for beginners</li>
+            <li>How to start a sewing business</li>
+            <li>Zanele’s future plans</li>
+        </ul>
+    </aside>
+
+    <!-- Chat -->
+    <section class="chat-area">
+        <div class="chat-header">Zanele AI</div>
+        <div class="chat-window" id="chatWindow"></div>
+
+        <div class="chat-input">
+            <input id="userInput" placeholder="Ask me about Zanele..." />
+            <button id="sendBtn">Send</button>
+        </div>
+    </section>
+
+</div>
+
+<script>
+/* === BUBBLES === */
+const bubbleBox = document.getElementById('bubbles');
+for(let i=0;i<30;i++){
+    const b=document.createElement('span');
+    const size=Math.random()*60+20;
+    b.style.width=b.style.height=size+'px';
+    b.style.left=Math.random()*100+'%';
+    b.style.animationDuration=(Math.random()*20+10)+'s';
+    bubbleBox.appendChild(b);
+}
+
+/* === SPEECH === */
+function speak(text){
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95;
+    u.pitch = 1.05;
+    u.volume = 1;
+    const voices = speechSynthesis.getVoices();
+    u.voice = voices.find(v=>v.name.toLowerCase().includes("female")) || voices[0];
+    speechSynthesis.speak(u);
+}
+
+/* === KNOWLEDGE BASE === */
+const knowledge = {
+    "who is zanele": "Zanele Ngqika is a young entrepreneur from the Eastern Cape, South Africa. She runs a growing sewing and fashion business focused on custom clothing and personal designs.",
+    "where does zanele live": "Zanele lives in the Eastern Cape, South Africa.",
+    "what is her business": "Her business focuses on custom sewing, tailoring, and fashion design for everyday wear and special occasions.",
+    "why no stock": "Recently, Zanele experienced a short stock shortage due to high demand, fabric supplier delays, and her decision to maintain quality instead of rushing production.",
+    "shortage story": "At one point, a local school ordered uniforms in bulk, which temporarily paused retail stock. Zanele chose to fulfill community commitments first.",
+    "services": "Custom sewing, alterations, design consultation, uniforms, and special occasion outfits.",
+    "does she deliver": "Yes, delivery is available within the Eastern Cape, with special arrangements elsewhere.",
+    "hope foundation": "The HOPE Foundation is a local initiative that supports startup businesses with mentorship, resources, and motivation.",
+    "hope story": "HOPE once helped a group of young designers share one sewing machine and grow into registered businesses.",
+    "how hope helps": "HOPE provides guidance, skills training, small grants, and emotional support to entrepreneurs.",
+    "tips for startups": "Start small, protect quality, listen to customers, manage time well, and never stop learning.",
+    "goal": "Zanele’s goal is to build a respected fashion brand and empower others through skills.",
+};
+
+/* === CHAT === */
+const chatWindow = document.getElementById('chatWindow');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function addMsg(text,type){
+    const div=document.createElement('div');
+    div.className=`msg ${type}`;
+    div.textContent=text;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop=chatWindow.scrollHeight;
+}
+
+function getAnswer(q){
+    q=q.toLowerCase();
+    for(let k in knowledge){
+        if(q.includes(k)) return knowledge[k];
+    }
+    return "Sorry but im still in the process of development and upgrading, therefore i can't answer this question at this moment. Ask me about whats on the tips.";
+}
+
+function send(){
+    const text=userInput.value.trim();
+    if(!text) return;
+    addMsg(text,'user');
+    userInput.value='';
+    setTimeout(()=>{
+        const ans=getAnswer(text);
+        addMsg(ans,'ai');
+        speak(ans);
+    },600);
+}
+
+sendBtn.onclick=send;
+userInput.addEventListener('keypress',e=>{if(e.key==='Enter')send()});
+
+/* === INTRO === */
+window.onload=()=>{
+    const intro="Hi, I’m Zanele AI. I was created to help you learn about Zanele Ngqika, her sewing business, and opportunities for young entrepreneurs. Ask me anything.";
+    addMsg(intro,'ai');
+    speak(intro);
+};
+</script>
+
+</body>
+</html>

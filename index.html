@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zanele Ngqika Sewing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+    height: 100%;
+    width: 100%;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1612392061781-f10b49f23dbb?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+/* Landing container: 60% landing page, 40% HOPE animation */
+.landing-container {
+    width: 90%;
+    min-height: 90vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px;
+}
+
+/* Left side 60% */
+.content-left {
+    width: 60%;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 4em;
+    color: #ffd700;
+    margin-bottom: 15px;
+    text-shadow: 0 3px 15px rgba(0,0,0,0.7);
+}
+
+h2 {
+    font-weight: 500;
+    font-size: 1.8em;
+    margin-bottom: 25px;
+    color: #f0e68c;
+}
+
+p {
+    font-size: 1.2em;
+    margin-bottom: 30px;
+    line-height: 1.6;
+    color: #eee;
+}
+
+/* Form */
+form {
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+input[type="email"], input[type="password"] {
+    flex: 1 1 40%;
+    min-width: 200px;
+    padding: 15px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1em;
+    background: rgba(255,255,255,0.9);
+    color: #111;
+}
+
+input::placeholder { color: #666; }
+
+input:focus {
+    outline: none;
+    box-shadow: 0 0 8px rgba(224,168,0,0.4);
+}
+
+button {
+    flex: 1 1 100%;
+    max-width: 220px;
+    padding: 15px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1.1em;
+    font-weight: 500;
+    color: #fff;
+    background-color: #e0a800;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #c69500;
+    transform: translateY(-2px);
+}
+
+/* Right side 40% */
+.content-right {
+    width: 40%;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 1.5s ease;
+}
+
+.content-right.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.content-right p {
+    font-size: 2em;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.content-right .hope {
+    font-size: 5em;
+    font-weight: 900;
+    color: #0099ff; /* Blue fill */
+    -webkit-text-stroke: 2px #ffffff; /* White outline */
+    text-stroke: 2px #ffffff; /* fallback */
+    opacity: 0;
+    transform: translateY(50px);
+    display: inline-block;
+    animation: fadeInUp 1.5s ease forwards, pulse 2s ease-in-out infinite alternate 2s;
+}
+
+/* Fade in from bottom */
+@keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(50px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulse / slight bounce */
+@keyframes pulse {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* Responsive */
+@media(max-width: 1024px){
+    .landing-container {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    .content-left, .content-right { width: 100%; }
+    .content-right { margin-top: 30px; }
+    .content-right .hope { font-size: 4em; }
+}
+
+@media(max-width: 480px){
+    h1 { font-size: 2.2em; }
+    h2 { font-size: 1.2em; }
+    p { font-size: 1em; }
+    .content-right p { font-size: 1.4em; }
+    .content-right .hope { font-size: 3em; }
+}
+</style>
+</head>
+<body>
+
+<!-- Landing + HOPE animation -->
+<div class="landing-container">
+    <div class="content-left">
+        <h1>Zanele Ngqika Sewing</h1>
+        <h2>Elegant Tailoring | Custom Designs | Perfect Fit</h2>
+        <p>
+            Step into a world where your ideas become stunning outfits. From chic daily wear to exquisite special occasion designs, Zanele Ngqika Sewing delivers unmatched craftsmanship and personalized style. Your vision, our perfect stitches.
+        </p>
+        <form id="signupForm">
+            <input type="email" placeholder="Enter your email" required>
+            <input type="password" placeholder="Enter your password" required>
+            <button type="submit">Join Our Community</button>
+        </form>
+    </div>
+
+    <div class="content-right" id="hopeMessage">
+        <p>Inspired by</p>
+        <span class="hope">HOPE</span>
+    </div>
+</div>
+
+<script>
+// Redirect to product page after form submission
+document.getElementById('signupForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    // You can store form data here if needed
+    window.location.href = 'zanele-product.html'; // redirect to your product page
+});
+
+// Animate HOPE message after 5 seconds
+setTimeout(() => {
+    document.getElementById('hopeMessage').classList.add('show');
+}, 5000);
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
